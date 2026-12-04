@@ -80,9 +80,9 @@ services:
       context: ${DRAUPNIR_CONTEXT:-..}
       dockerfile: ${DRAUPNIR_DOCKERFILE:-ci-in-a-box/Dockerfile-Draupnir-Develop}
       args:
-        NODE_VERSION: ${NODE_VERSION:-24}
+        NODE_VERSION: ${NODE_VERSION:-26}
         NODE_VARIANT: ${NODE_VARIANT:-slim}
-    image: ${DRAUPNIR_IMAGE:-draupnir/ci-box-draupnir:node${NODE_VERSION:-24}-${NODE_VARIANT:-slim}}
+    image: ${DRAUPNIR_IMAGE:-draupnir/ci-box-draupnir:node${NODE_VERSION:-26}-${NODE_VARIANT:-slim}}
     environment:
       CI: "1"
       NODE_ENV: development
@@ -95,9 +95,9 @@ services:
       context: ${DRAUPNIR_CONTEXT:-..}
       dockerfile: ${DRAUPNIR_DOCKERFILE:-ci-in-a-box/Dockerfile-Draupnir-Develop}
       args:
-        NODE_VERSION: ${NODE_VERSION:-24}
+        NODE_VERSION: ${NODE_VERSION:-26}
         NODE_VARIANT: ${NODE_VARIANT:-slim}
-    image: ${DRAUPNIR_IMAGE:-draupnir/ci-box-draupnir:node${NODE_VERSION:-24}-${NODE_VARIANT:-slim}}
+    image: ${DRAUPNIR_IMAGE:-draupnir/ci-box-draupnir:node${NODE_VERSION:-26}-${NODE_VARIANT:-slim}}
     environment:
       CI: "1"
       NODE_ENV: development
@@ -110,9 +110,9 @@ services:
       context: ${DRAUPNIR_CONTEXT:-..}
       dockerfile: ${DRAUPNIR_DOCKERFILE:-ci-in-a-box/Dockerfile-Draupnir-Develop}
       args:
-        NODE_VERSION: ${NODE_VERSION:-24}
+        NODE_VERSION: ${NODE_VERSION:-26}
         NODE_VARIANT: ${NODE_VARIANT:-slim}
-    image: ${DRAUPNIR_IMAGE:-draupnir/ci-box-draupnir:node${NODE_VERSION:-24}-${NODE_VARIANT:-slim}}
+    image: ${DRAUPNIR_IMAGE:-draupnir/ci-box-draupnir:node${NODE_VERSION:-26}-${NODE_VARIANT:-slim}}
     depends_on:
       synapse:
         condition: service_healthy
@@ -133,9 +133,9 @@ services:
       context: ${DRAUPNIR_CONTEXT:-..}
       dockerfile: ${DRAUPNIR_DOCKERFILE:-ci-in-a-box/Dockerfile-Draupnir-Develop}
       args:
-        NODE_VERSION: ${NODE_VERSION:-24}
+        NODE_VERSION: ${NODE_VERSION:-26}
         NODE_VARIANT: ${NODE_VARIANT:-slim}
-    image: ${DRAUPNIR_IMAGE:-draupnir/ci-box-draupnir:node${NODE_VERSION:-24}-${NODE_VARIANT:-slim}}
+    image: ${DRAUPNIR_IMAGE:-draupnir/ci-box-draupnir:node${NODE_VERSION:-26}-${NODE_VARIANT:-slim}}
     depends_on:
       synapse:
         condition: service_healthy
@@ -155,7 +155,7 @@ services:
     profiles: [appservice-integration]
 
   draupnir-config-init:
-    image: ${DRAUPNIR_IMAGE:-draupnir/ci-box-draupnir:node${NODE_VERSION:-24}-${NODE_VARIANT:-slim}}
+    image: ${DRAUPNIR_IMAGE:-draupnir/ci-box-draupnir:node${NODE_VERSION:-26}-${NODE_VARIANT:-slim}}
     volumes:
       - draupnir-config:/config
       - ${DRAUPNIR_CONFIG_SOURCE:-../config}:/source-config:ro
