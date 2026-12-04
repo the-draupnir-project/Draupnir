@@ -37,7 +37,7 @@ jobs:
       Build & Lint / Node ${{ matrix.node }} / ${{ matrix.variant }} / ${{
       matrix.arch }}
     runs-on: ${{ matrix.runner }}
-    continue-on-error: ${{ matrix.node == '26' }}
+    continue-on-error: ${{ matrix.node == '24' }}
     strategy:
       fail-fast: false
       matrix:
@@ -45,13 +45,13 @@ jobs:
         variant: [slim, alpine]
         arch: [amd64, arm64]
         exclude:
-          - node: "26"
+          - node: "24"
             variant: alpine
             arch: arm64
-          - node: "26"
+          - node: "24"
             variant: slim
             arch: arm64
-          - node: "26"
+          - node: "24"
             variant: slim
             arch: amd64
         include:
@@ -95,7 +95,7 @@ jobs:
       Unit tests / Node ${{ matrix.node }} / ${{ matrix.variant }} / ${{
       matrix.arch }}
     runs-on: ${{ matrix.runner }}
-    continue-on-error: ${{ matrix.node == '26' }}
+    continue-on-error: ${{ matrix.node == '24' }}
     strategy:
       fail-fast: false
       matrix:
@@ -103,13 +103,13 @@ jobs:
         variant: [slim, alpine]
         arch: [amd64, arm64]
         exclude:
-          - node: "26"
+          - node: "24"
             variant: alpine
             arch: arm64
-          - node: "26"
+          - node: "24"
             variant: slim
             arch: arm64
-          - node: "26"
+          - node: "24"
             variant: slim
             arch: amd64
         include:
@@ -152,7 +152,7 @@ jobs:
       Integration tests / Node ${{ matrix.node }} / ${{ matrix.variant }} / ${{
       matrix.arch }}
     runs-on: ${{ matrix.runner }}
-    continue-on-error: ${{ matrix.node == '26' }}
+    continue-on-error: ${{ matrix.node == '24' }}
     strategy:
       fail-fast: false
       matrix:
@@ -160,13 +160,13 @@ jobs:
         variant: [slim, alpine]
         arch: [amd64, arm64]
         exclude:
-          - node: "26"
+          - node: "24"
             variant: alpine
             arch: arm64
-          - node: "26"
+          - node: "24"
             variant: slim
             arch: arm64
-          - node: "26"
+          - node: "24"
             variant: slim
             arch: amd64
         include:
@@ -220,7 +220,7 @@ jobs:
       Application Service Integration tests / Node ${{ matrix.node }} / ${{
       matrix.variant }} / ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
-    continue-on-error: ${{ matrix.node == '26' }}
+    continue-on-error: ${{ matrix.node == '24' }}
     strategy:
       fail-fast: false
       matrix:
@@ -228,13 +228,13 @@ jobs:
         variant: [slim, alpine]
         arch: [amd64, arm64]
         exclude:
-          - node: "26"
+          - node: "24"
             variant: alpine
             arch: arm64
-          - node: "26"
+          - node: "24"
             variant: slim
             arch: arm64
-          - node: "26"
+          - node: "24"
             variant: slim
             arch: amd64
         include:

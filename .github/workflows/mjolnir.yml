@@ -23,30 +23,29 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
 
-      - name: Specifically use node 24 like in the readme.
+      - name: Use Node 26
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: "24"
+          node-version: "26"
           cache: "npm"
           cache-dependency-path: package-lock.json
-      - run: corepack enable
-      - run: corepack npm install
-      - run: corepack npm run build:all
-      - run: corepack npm run lint
+      - run: npm install
+      - run: npm run build:all
+      - run: npm run lint
   unit:
     name: Unit tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - name: Specifically use node 24 like in the readme.
+      - name: Use Node 26
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: "24"
+          node-version: "26"
           cache: "npm"
           cache-dependency-path: package-lock.json
-      - run: corepack npm install
-      - run: corepack npm run build:all
-      - run: corepack npm run test
+      - run: npm install
+      - run: npm run build:all
+      - run: npm run test
   integration:
     name: Integration tests
     runs-on: ubuntu-latest
@@ -55,7 +54,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: "24"
+          node-version: "26"
           cache: "npm"
           cache-dependency-path: package-lock.json
       - name: Fetch and build mx-tester (cached across runs)
@@ -64,7 +63,7 @@ jobs:
           crate: mx-tester
           version: "0.3.3"
       - name: Setup dependencies
-        run: corepack npm install && corepack npm run build:all
+        run: npm install && npm run build:all
       - name: Setup image
         run: RUST_LOG=debug,hyper=info,rusttls=info mx-tester build up
       - name: Run tests
@@ -79,7 +78,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: "24"
+          node-version: "26"
           cache: "npm"
           cache-dependency-path: package-lock.json
       - name: Fetch and build mx-tester (cached across runs)
@@ -88,10 +87,10 @@ jobs:
           crate: mx-tester
           version: "0.3.3"
       - name: Setup dependencies
-        run: corepack npm install && corepack npm run build:all
+        run: npm install && npm run build:all
       - name: Setup image
         run: RUST_LOG=debug,hyper=info,rusttls=info mx-tester build up
       - name: Run tests
-        run: corepack npm run -w apps/draupnir test:appservice:integration
+        run: npm run -w apps/draupnir test:appservice:integration
       - name: Cleanup
         run: mx-tester down
