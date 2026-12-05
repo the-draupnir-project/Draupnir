@@ -22,6 +22,7 @@ import {
   PowerLevelsEventContent,
   Recommendation,
   RoomResolver,
+  RoomStateManager,
   describeProtectedRoomsSet,
   isOk,
   randomEventID,
@@ -70,6 +71,13 @@ describe("Test the DraupnirBanCommand", function () {
       throw new TypeError(`We don't really expect to resolve anything`);
     },
   });
+  const roomStateManager = createMock<RoomStateManager>({
+    async getRoomNames(rooms) {
+      return Ok(
+        new Map(rooms.map((room) => [room.toRoomIDOrAlias(), room.toString()]))
+      );
+    },
+  });
   it("Will prompt for the policy list when it is missing", async function () {
     const { protectedRoomsSet, policyRoomManager } =
       await createProtectedRooms();
@@ -78,6 +86,7 @@ describe("Test the DraupnirBanCommand", function () {
       DraupnirBanCommand,
       {
         policyRoomManager,
+        roomStateManager,
         roomResolver,
         watchedPolicyRooms: protectedRoomsSet.watchedPolicyRooms,
         defaultReasons: ["spam"],
@@ -111,6 +120,7 @@ describe("Test the DraupnirBanCommand", function () {
       DraupnirBanCommand,
       {
         policyRoomManager,
+        roomStateManager,
         roomResolver,
         watchedPolicyRooms: protectedRoomsSet.watchedPolicyRooms,
         defaultReasons: ["spam"],
@@ -164,6 +174,7 @@ describe("Test the DraupnirBanCommand", function () {
       DraupnirBanCommand,
       {
         policyRoomManager,
+        roomStateManager,
         roomResolver,
         watchedPolicyRooms: protectedRoomsSet.watchedPolicyRooms,
         defaultReasons: ["spam"],

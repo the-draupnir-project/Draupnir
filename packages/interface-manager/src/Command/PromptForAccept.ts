@@ -7,6 +7,7 @@
 // https://github.com/the-draupnir-project/interface-manager
 // </text>
 
+import { DocumentNode } from "../DeadDocument/DeadDocument";
 import { Presentation } from "./Presentation";
 import { StandardPresentationArgumentStream } from "./PresentationStream";
 
@@ -15,6 +16,7 @@ import { StandardPresentationArgumentStream } from "./PresentationStream";
 export interface PromptOptions<ObjectType = unknown> {
   readonly suggestions: Presentation<ObjectType>[];
   readonly default?: Presentation<ObjectType>;
+  readonly renderSuggestion?: (suggestion: Presentation) => DocumentNode;
 }
 
 export interface RestPromptOptions<ObjectType = unknown> {

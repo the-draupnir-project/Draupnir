@@ -44,6 +44,13 @@ export class FakeRoomStateManager implements RoomStateManager {
       return Ok(issuer);
     }
   }
+  public async getRoomNames(
+    _rooms: MatrixRoomID[]
+  ): Promise<ActionResult<Map<string, string>>> {
+    throw new TypeError(
+      `The FakeRoomStateManager is not capable of fetching room names`
+    );
+  }
   getRoomState(_room: MatrixRoomID): Promise<ActionResult<StateEvent[]>> {
     throw new TypeError(
       `The FakeRoomStateManager is not capable of fetching RoomState`

@@ -94,6 +94,9 @@ export interface RoomStateManager {
   getRoomStateRevisionIssuer(
     room: MatrixRoomID
   ): Promise<ActionResult<RoomStateRevisionIssuer>>;
+  getRoomNames(
+    rooms: MatrixRoomID[]
+  ): Promise<ActionResult<Map<string, string>>>;
 }
 
 /**
