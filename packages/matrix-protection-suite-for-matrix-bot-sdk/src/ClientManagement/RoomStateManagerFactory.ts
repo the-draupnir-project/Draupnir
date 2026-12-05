@@ -233,6 +233,32 @@ export class RoomStateManagerFactory {
     }
   }
 
+  public async getRoomNames(
+    rooms: MatrixRoomID[],
+    clientUserID: StringUserID
+  ): Promise<ActionResult<Map<string, string>>> {
+    const roomNames = new Map<string, string>();
+    for (const room of rooms) {
+      const issuerResult = await this.getRoomStateRevisionIssuer(
+        room,
+        clientUserID
+      );
+      if (isError(issuerResult)) {
+        return issuerResult;
+      }
+      const revision = issuerResult.ok.currentRevision;
+      const roomName = revision.getStateEvent("m.room.name", "")?.content;
+      const canonicalAlias = revision.getStateEvent(
+        "m.room.canonical_alias",
+        ""
+      )?.content;
+      const name = readRoomName(roomName) ?? readCanonicalAlias(canonicalAlias);
+      const roomID = room.toRoomIDOrAlias();
+      roomNames.set(roomID, name ?? roomID);
+    }
+    return Ok(roomNames);
+  }
+
   public async getRoomStateManager(
     clientUserID: StringUserID
   ): Promise<RoomStateManager> {
@@ -365,4 +391,30 @@ class BotSDKRoomStateManager implements RoomStateManager {
       this.clientUserID
     );
   }
+
+  public async getRoomNames(
+    rooms: MatrixRoomID[]
+  ): Promise<ActionResult<Map<string, string>>> {
+    return await this.factory.getRoomNames(rooms, this.clientUserID);
+  }
+}
+
+function readRoomName(content: unknown): string | undefined {
+  if (typeof content !== "object" || content === null || !("name" in content)) {
+    return undefined;
+  }
+  const name = content.name;
+  return typeof name === "string" && name.length > 0 ? name : undefined;
+}
+
+function readCanonicalAlias(content: unknown): string | undefined {
+  if (
+    typeof content !== "object" ||
+    content === null ||
+    !("alias" in content)
+  ) {
+    return undefined;
+  }
+  const alias = content.alias;
+  return typeof alias === "string" && alias.length > 0 ? alias : undefined;
 }

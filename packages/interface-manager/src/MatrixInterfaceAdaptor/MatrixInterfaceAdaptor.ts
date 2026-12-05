@@ -126,7 +126,8 @@ export type MatrixInterfaceAdaptorCallbacks<
     parameter: ParameterDescription<ObjectType>,
     command: PartialCommand,
     suggestions: Presentation<ObjectType>[],
-    existingArguments: Presentation[]
+    existingArguments: Presentation[],
+    renderSuggestion?: (suggestion: Presentation) => DocumentNode
   ) => Promise<Result<void>>;
   /** Render the result and return an error if there was a problem while rendering. */
   readonly defaultRenderer: MatrixInterfaceDefaultRenderer<
@@ -404,7 +405,8 @@ export class StandardMatrixInterfaceAdaptor<
                 parameter,
                 partialCommand,
                 promptOptions.suggestions,
-                commandArguments
+                commandArguments,
+                promptOptions.renderSuggestion
               )
             : await this.callbacks.promptDefault(
                 adaptorContext,

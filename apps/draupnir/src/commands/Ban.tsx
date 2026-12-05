@@ -16,19 +16,26 @@ import {
   Ok,
   PolicyRoomManager,
   RoomResolver,
+  RoomStateManager,
   WatchedPolicyRooms,
 } from "@the-draupnir-project/matrix-protection-suite";
 import {
+  MatrixRoomID,
   MatrixRoomReference,
   MatrixUserID,
   StringUserID,
+  Permalinks,
+  userServerName,
 } from "@the-draupnir-project/matrix-basic-types";
 import {
   BasicInvocationInformation,
+  DeadDocumentJSX,
   MatrixRoomIDPresentationType,
   MatrixRoomReferencePresentationSchema,
   MatrixUserIDPresentationType,
   StringPresentationType,
+  DocumentNode,
+  TextPresentationRenderer,
   describeCommand,
   tuple,
   union,
@@ -53,6 +60,7 @@ export async function findPolicyRoomEditorFromRoomReference(
 
 export type DraupnirBanCommandContext = {
   policyRoomManager: PolicyRoomManager;
+  roomStateManager: RoomStateManager;
   watchedPolicyRooms: WatchedPolicyRooms;
   defaultReasons: string[];
   roomResolver: RoomResolver;
@@ -80,12 +88,46 @@ export const DraupnirBanCommand = describeCommand({
       ),
       prompt: async function ({
         policyRoomManager,
+        roomStateManager,
+        watchedPolicyRooms,
         clientUserID,
       }: DraupnirBanCommandContext) {
+        const rooms = policyRoomManager.getEditablePolicyRoomIDs(
+          clientUserID,
+          PolicyRuleType.User
+        );
+        const roomNamesResult = await roomStateManager.getRoomNames(rooms);
+        if (isError(roomNamesResult)) {
+          return roomNamesResult;
+        }
         return Ok({
-          suggestions: policyRoomManager
-            .getEditablePolicyRoomIDs(clientUserID, PolicyRuleType.User)
-            .map((room) => MatrixRoomIDPresentationType.wrap(room)),
+          suggestions: rooms.map((room) =>
+            MatrixRoomIDPresentationType.wrap(room)
+          ),
+          renderSuggestion(suggestion): DocumentNode {
+            const room = suggestion.object;
+            if (!(room instanceof MatrixRoomID)) {
+              return (
+                <fragment>
+                  {TextPresentationRenderer.render(suggestion)}
+                </fragment>
+              );
+            }
+            const roomID = room.toRoomIDOrAlias();
+            const shortcode = watchedPolicyRooms.allRooms.find(
+              (watchedRoom) => watchedRoom.room.toRoomIDOrAlias() === roomID
+            )?.revision.shortcode;
+            return (
+              <a
+                href={Permalinks.forRoom(roomID, [
+                  userServerName(clientUserID),
+                ])}
+              >
+                {roomNamesResult.ok.get(roomID) ?? roomID}
+                {shortcode === undefined ? "" : ` (${shortcode})`}
+              </a>
+            );
+          },
         });
       },
     }
@@ -170,6 +212,7 @@ DraupnirContextToCommandContextTranslator.registerTranslation(
   function (draupnir) {
     return {
       policyRoomManager: draupnir.policyRoomManager,
+      roomStateManager: draupnir.roomStateManager,
       watchedPolicyRooms: draupnir.protectedRoomsSet.watchedPolicyRooms,
       defaultReasons: draupnir.config.commands.ban.defaultReasons,
       roomResolver: draupnir.clientPlatform.toRoomResolver(),

@@ -24,6 +24,7 @@ import {
   sendMatrixEventsFromDeadDocument,
 } from "./MPSMatrixInterfaceAdaptor";
 import {
+  DocumentNode,
   DeadDocumentJSX,
   MatrixInterfaceCommandDispatcher,
   ParameterDescription,
@@ -199,7 +200,8 @@ export async function promptSuggestions<TPresentation extends Presentation>(
   parameter: ParameterDescription,
   command: PartialCommand,
   suggestions: TPresentation[],
-  existingArguments: Presentation[]
+  existingArguments: Presentation[],
+  renderSuggestion?: (suggestion: Presentation) => DocumentNode
 ): Promise<Result<void>> {
   const reactionMap = MatrixReactionHandler.createItemizedReactionMap(
     suggestions.map((suggestion) => TextPresentationRenderer.render(suggestion))
@@ -212,7 +214,13 @@ export async function promptSuggestions<TPresentation extends Presentation>(
       the parameter <code>{parameter.name}</code>:
       <ol>
         {suggestions.map((suggestion) => {
-          return <li>{TextPresentationRenderer.render(suggestion)}</li>;
+          return (
+            <li>
+              {renderSuggestion === undefined
+                ? TextPresentationRenderer.render(suggestion)
+                : renderSuggestion(suggestion)}
+            </li>
+          );
         })}
       </ol>
     </root>,
