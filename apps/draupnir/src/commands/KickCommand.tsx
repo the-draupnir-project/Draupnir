@@ -86,17 +86,17 @@ export type DraupnirKickCommandContext = {
 
 export const DraupnirKickCommand = describeCommand({
   summary:
-    "Kicks a user or all of those matching a glob in a particular room or all protected rooms. `--glob` must be provided to use globs. Can be scoped to a specific room with `--room`. Can be dry run with `--dry-run`.",
+    "Kicks a user or all of those matching a glob in a particular room or all protected rooms. `--glob` must be provided to use globs. Can be scoped to a specific room with `--room`. Shows a preview of the users to kick and asks for confirmation unless `--no-confirm` is given.",
   parameters: tuple({
     name: "user",
     acceptor: MatrixUserIDPresentationType,
   }),
   keywords: {
     keywordDescriptions: {
-      "dry-run": {
+      "no-confirm": {
         isFlag: true,
         description:
-          "Runs the kick command without actually removing any users.",
+          "Runs the command without the preview of the kick and the confirmation prompt.",
       },
       glob: {
         isFlag: true,
@@ -129,8 +129,7 @@ export const DraupnirKickCommand = describeCommand({
   ): Promise<Result<UsersToKick>> {
     const restrictToRoomReference =
       keywords.getKeywordValue<MatrixRoomReference>("room", undefined);
-    const isDryRun =
-      noop || keywords.getKeywordValue<boolean>("dry-run", false);
+    const isNoConfirm = keywords.getKeywordValue<boolean>("no-confirm", false);
     const allowGlob = keywords.getKeywordValue<boolean>("glob", false);
     const isGlob =
       user.toString().includes("*") || user.toString().includes("?");
@@ -168,7 +167,7 @@ export const DraupnirKickCommand = describeCommand({
                 revision.room.toRoomIDOrAlias(),
                 member.userID
               );
-              if (!isDryRun) {
+              if (isNoConfirm && !noop) {
                 taskQueue.push(() => {
                   return roomKicker.kickUser(
                     revision.room.toRoomIDOrAlias(),
@@ -199,7 +198,23 @@ DraupnirContextToCommandContextTranslator.registerTranslation(
   }
 );
 
+export function renderKickConfirmationPrompt(
+  result: Result<UsersToKick>
+): Result<DocumentNode | undefined> {
+  if (isError(result)) {
+    return Ok(undefined);
+  }
+  if (result.ok.size === 0) {
+    // There is nobody to kick, so there is nothing to confirm. The
+    // adaptor treats Ok(undefined) as "do not render a prompt", and the
+    // default renderer still reports the empty result.
+    return Ok(undefined);
+  }
+  return Ok(<root>{renderUsersToKick(result.ok)}</root>);
+}
+
 DraupnirInterfaceAdaptor.describeRenderer(DraupnirKickCommand, {
+  confirmationPromptJSXRenderer: renderKickConfirmationPrompt,
   JSXRenderer(result) {
     if (isError(result)) {
       return Ok(undefined);
