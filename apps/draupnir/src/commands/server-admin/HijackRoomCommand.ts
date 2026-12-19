@@ -11,7 +11,6 @@
 import {
   ActionError,
   ActionResult,
-  Ok,
   isError,
 } from "@the-draupnir-project/matrix-protection-suite";
 import { resolveRoomReferenceSafe } from "@the-draupnir-project/matrix-protection-suite-for-matrix-bot-sdk";
@@ -45,29 +44,23 @@ export const SynapseAdminHijackRoomCommand = describeCommand({
     room,
     user
   ): Promise<ActionResult<void>> {
-    const isAdmin = await draupnir.synapseAdminClient?.isSynapseAdmin();
-    if (
-      !draupnir.config.admin?.enableMakeRoomAdminCommand ||
-      isAdmin === undefined ||
-      isError(isAdmin) ||
-      !isAdmin.ok
-    ) {
-      return ActionError.Result(
-        "Either the command is disabled or Draupnir is not running as homeserver administrator."
-      );
+    if (!draupnir.config.admin?.enableMakeRoomAdminCommand) {
+      return ActionError.Result("The make room admin command is disabled.");
     }
-    if (draupnir.synapseAdminClient === undefined) {
-      throw new TypeError("Should be impossible at this point");
+    const synapseAdminClient = draupnir.synapseAdminClient;
+    if (synapseAdminClient === undefined) {
+      return ActionError.Result(
+        "Draupnir has no Synapse admin client, so it cannot make a user a room admin."
+      );
     }
     const resolvedRoom = await resolveRoomReferenceSafe(draupnir.client, room);
     if (isError(resolvedRoom)) {
       return resolvedRoom;
     }
-    await draupnir.synapseAdminClient.makeUserRoomAdmin(
+    return await synapseAdminClient.makeUserRoomAdmin(
       resolvedRoom.ok.toRoomIDOrAlias(),
       user.toString()
     );
-    return Ok(undefined);
   },
 });
 

@@ -47,14 +47,11 @@ export const SynapseAdminShutdownRoomCommand = describeCommand({
     targetRoom
   ): Promise<Result<void>> {
     const notify = keywords.getKeywordValue<boolean>("notify", false);
-    const isAdmin = await draupnir.synapseAdminClient?.isSynapseAdmin();
-    if (isAdmin === undefined || isError(isAdmin) || !isAdmin.ok) {
+    const synapseAdminClient = draupnir.synapseAdminClient;
+    if (synapseAdminClient === undefined) {
       return ActionError.Result(
-        "I am not a Synapse administrator, or the endpoint to shutdown a room is blocked"
+        "Draupnir has no Synapse admin client, so it cannot shut down a room."
       );
-    }
-    if (draupnir.synapseAdminClient === undefined) {
-      throw new TypeError(`Should be impossible at this point.`);
     }
     const resolvedRoom = await draupnir.clientPlatform
       .toRoomResolver()
@@ -63,7 +60,7 @@ export const SynapseAdminShutdownRoomCommand = describeCommand({
       return resolvedRoom;
     }
     const reason = reasonParts.join(" ");
-    return await draupnir.synapseAdminClient.shutdownRoomV2(
+    return await synapseAdminClient.shutdownRoomV2(
       resolvedRoom.ok.toRoomIDOrAlias(),
       {
         ...(notify
