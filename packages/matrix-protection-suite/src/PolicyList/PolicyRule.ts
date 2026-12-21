@@ -10,10 +10,10 @@
 
 import { MatrixGlob } from "@the-draupnir-project/matrix-basic-types";
 import {
+  normalisePolicyRuleType,
   PolicyRuleEvent,
   PolicyRuleType,
   UnredactedPolicyContent,
-  normalisePolicyRuleType,
 } from "../MatrixTypes/PolicyEvents";
 import { Ok, Result, ResultError } from "@gnuxie/typescript-result";
 
@@ -85,6 +85,9 @@ export function makeReversedHashedPolicy(
     reason: hashedPolicy.reason ?? "<no reason supplied>",
     matchType: PolicyRuleMatchType.Literal,
     isMatch(this: LiteralPolicyRule, entity: string) {
+      if (this.kind === PolicyRuleType.Server) {
+        return this.entity.toLowerCase() === entity.toLowerCase();
+      }
       return this.entity === entity;
     },
     isReversedFromHashedPolicy: true,
@@ -140,6 +143,9 @@ export function parsePolicyRule(
         matchType: PolicyRuleMatchType.Literal,
         reason: event.content.reason ?? "<no reason supplied>",
         isMatch(this: LiteralPolicyRule, entity: string) {
+          if (this.kind === PolicyRuleType.Server) {
+            return this.entity.toLowerCase() === entity.toLowerCase();
+          }
           return this.entity === entity;
         },
       } satisfies LiteralPolicyRule)
