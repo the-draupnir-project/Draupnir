@@ -97,6 +97,13 @@ export function makeReversedHashedPolicy(
 export function parsePolicyRule(
   event: Omit<PolicyRuleEvent, "content"> & { content: UnredactedPolicyContent }
 ): Result<PolicyRule> {
+  const kind = normalisePolicyRuleType(event.type);
+  const normaliseEntity = (entityPart: string): string => {
+    if (kind === PolicyRuleType.Server) {
+      return entityPart.toLowerCase();
+    }
+    return entityPart;
+  };
   if (!("entity" in event.content)) {
     const hashes =
       // we need the expressions mare:
@@ -110,7 +117,7 @@ export function parsePolicyRule(
     return Ok(
       Object.freeze({
         recommendation: normaliseRecommendation(event.content.recommendation),
-        kind: normalisePolicyRuleType(event.type),
+        kind,
         hashes,
         sourceEvent: event,
         matchType: PolicyRuleMatchType.HashedLiteral,
@@ -119,34 +126,32 @@ export function parsePolicyRule(
     );
   }
   if (/[*?]/.test(event.content.entity)) {
+    const kind = normalisePolicyRuleType(event.type);
     return Ok(
       Object.freeze({
-        glob: new MatrixGlob(event.content.entity),
+        glob: new MatrixGlob(normaliseEntity(event.content.entity)),
         entity: event.content.entity,
         recommendation: normaliseRecommendation(event.content.recommendation),
-        kind: normalisePolicyRuleType(event.type),
+        kind,
         sourceEvent: event,
         matchType: PolicyRuleMatchType.Glob,
         reason: event.content.reason ?? "<no reason supplied>",
         isMatch(this: GlobPolicyRule, entity: string) {
-          return this.glob.test(entity);
+          return this.glob.test(normaliseEntity(entity));
         },
       } satisfies GlobPolicyRule)
     );
   } else {
     return Ok(
       Object.freeze({
-        entity: event.content.entity,
+        entity: normaliseEntity(event.content.entity),
         recommendation: normaliseRecommendation(event.content.recommendation),
-        kind: normalisePolicyRuleType(event.type),
+        kind,
         sourceEvent: event,
         matchType: PolicyRuleMatchType.Literal,
         reason: event.content.reason ?? "<no reason supplied>",
         isMatch(this: LiteralPolicyRule, entity: string) {
-          if (this.kind === PolicyRuleType.Server) {
-            return this.entity.toLowerCase() === entity.toLowerCase();
-          }
-          return this.entity === entity;
+          return this.entity === normaliseEntity(entity);
         },
       } satisfies LiteralPolicyRule)
     );
