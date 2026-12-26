@@ -364,6 +364,13 @@ export class Draupnir implements Client, MatrixAdaptorContext {
         "Draupnir@startup",
         "Startup complete. Now monitoring rooms."
       );
+      if (this.config.experimentalRustCrypto) {
+        await this.managementRoomOutput.logMessage(
+          LogLevel.WARN,
+          "Draupnir@startup",
+          "experimentalRustCrypto is enabled. This feature is experimental and may cause bugs, unexpected behaviour, or crashes. Do not rely on it for production use. Encryption in the management room does not hide commands from other room members. In encrypted rooms, server ACL enforcement, ban synchronisation, and protections that do not inspect message content continue to work even without an encrypted device. Protections that need to inspect encrypted message content require Draupnir to be able to decrypt it."
+        );
+      }
       const statusInfo = draupnirStatusInfo(this);
       await sendMatrixEventsFromDeadDocument(
         this.clientPlatform.toRoomMessageSender(),
